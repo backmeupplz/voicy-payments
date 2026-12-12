@@ -6,7 +6,6 @@ global.Promise = require('bluebird');
 global.Promise.config({ cancellation: true });
 
 /** Setup mongoose */
-mongoose.Promise = global.Promise;
 mongoose.connect(config.productionDatabase);
 
 db.generateWordCount();

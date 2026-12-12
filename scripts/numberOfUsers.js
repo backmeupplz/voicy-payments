@@ -6,7 +6,6 @@ const bot = require('../helpers/bot');
 global.Promise = require('bluebird');
 
 /** Setup mongoose */
-mongoose.Promise = global.Promise;
 mongoose.connect(config.productionDatabase);
 
 let errors = {};

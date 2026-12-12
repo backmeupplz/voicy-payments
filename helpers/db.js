@@ -16,46 +16,28 @@ function findChats(query) {
 }
 
 function countChats() {
-  return new Promise((resolve, reject) => {
-    return Chat.estimatedDocumentCount((err, count) => {
-      if (err) {
-        reject(err)
-      } else {
-        resolve(count)
-      }
-    })
-  })
+  return Chat.estimatedDocumentCount()
 }
 
 function findVoices(query) {
   return Voice.find(query)
 }
 
-function getDuration() {
-  return new Promise((resolve, reject) => {
-    Voice.aggregate(
-      [
-        {
-          $group: {
-            _id: '',
-            duration: { $sum: '$duration' },
-          },
-        },
-      ],
-      (err, result) => {
-        if (err) {
-          reject(err)
-        } else {
-          resolve(parseInt(result[0]?.duration || '0', 10))
-        }
-      }
-    )
-  })
+async function getDuration() {
+  const result = await Voice.aggregate([
+    {
+      $group: {
+        _id: '',
+        duration: { $sum: '$duration' },
+      },
+    },
+  ])
+  return parseInt(result[0]?.duration || '0', 10)
 }
 
 function generateWordCount() {
   const start = new Date()
-  Word.deleteMany({}, () => {
+  Word.deleteMany({}).then(() => {
     console.log('start generating word count')
     let words = {}
 
@@ -110,18 +92,12 @@ function getWordCount() {
   return Word.find({}).sort({ count: -1 }).limit(20)
 }
 
-function getStats() {
-  return new Promise((resolve, reject) => {
-    Stats.findOne()
-      .then((stats) => {
-        MessageStats.find().then((messageStats) => {
-          const json = JSON.parse(stats.json)
-          json.messageStats = messageStats.filter((stat) => stat.count > 50000)
-          resolve(json)
-        })
-      })
-      .catch((err) => reject(err))
-  })
+async function getStats() {
+  const stats = await Stats.findOne()
+  const messageStats = await MessageStats.find()
+  const json = JSON.parse(stats.json)
+  json.messageStats = messageStats.filter((stat) => stat.count > 50000)
+  return json
 }
 
 async function getNewStats() {
